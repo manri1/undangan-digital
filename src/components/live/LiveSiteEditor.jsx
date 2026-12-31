@@ -888,6 +888,7 @@ export function LiveSiteEditor({
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         site={site}
+        onPublished={(updatedSite) => onUpdateSite(updatedSite)}
         onToast={onToast}
       />
     </div>

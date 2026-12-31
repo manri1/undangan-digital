@@ -20,6 +20,8 @@ import { FONT_OPTIONS } from '../../constants/cardConfig';
 import { ambientAudio } from '../../utils/ambientAudio';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../../utils/liveShare';
 import { addRsvpEntry, getRsvpEntries } from '../../utils/liveStorage';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { fetchCloudRsvp, submitCloudRsvp } from '../../utils/cloudInvitations';
 import { copyToClipboard } from '../../utils/share';
 import { formatIndonesianDate } from '../../utils/id';
 
@@ -141,10 +143,23 @@ export function LiveSiteViewer({
   const sections = site.sections || {};
   const countdown = useCountdown(site.eventDate);
 
-  // Sync wishes when switching theme/site
+  // Sync wishes from Supabase (when slug & configured) or Local Storage
   useEffect(() => {
-    setWishes(getRsvpEntries(site.id || site.themeId, site.sampleWishes || []));
-  }, [site.id, site.themeId, site.sampleWishes]);
+    let active = true;
+    const localWishes = getRsvpEntries(site.id || site.themeId, site.sampleWishes || []);
+    setWishes(localWishes);
+
+    if (isSupabaseConfigured && site.slug) {
+      fetchCloudRsvp(site.slug).then((res) => {
+        if (active && res.ok) {
+          setWishes(res.entries);
+        }
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [site.id, site.themeId, site.slug, site.sampleWishes]);
 
   useEffect(() => {
     if (guestName) setRsvpName(guestName);
@@ -192,7 +207,7 @@ export function LiveSiteViewer({
     }
   };
 
-  const handleSubmitRsvp = (e) => {
+  const handleSubmitRsvp = async (e) => {
     e.preventDefault();
     if (!rsvpName.trim() || !rsvpMsg.trim()) {
       onToast?.('Mohon isi nama dan ucapan/doa terlebih dahulu.', 'error');
@@ -205,6 +220,19 @@ export function LiveSiteViewer({
       message: rsvpMsg.trim(),
       createdAt: Date.now(),
     };
+
+    if (isSupabaseConfigured && site.slug) {
+      const cloudRes = await submitCloudRsvp(site.slug, entry);
+      if (cloudRes.ok && cloudRes.entry) {
+        const next = [cloudRes.entry, ...wishes];
+        setWishes(next);
+        onRsvpUpdate?.(next);
+        setRsvpMsg('');
+        onToast?.('Terima kasih! Ucapan & konfirmasi Anda tersimpan online.', 'success');
+        return;
+      }
+    }
+
     const next = addRsvpEntry(site.id || site.themeId, entry, site.sampleWishes || []);
     setWishes(next);
     onRsvpUpdate?.(next);

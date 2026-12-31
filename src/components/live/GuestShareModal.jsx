@@ -1,21 +1,38 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  CloudUpload,
   Copy,
+  Database,
   ExternalLink,
+  Loader2,
   MessageCircle,
   Users,
 } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { buildGuestWhatsAppUrl, buildLiveShareLink } from '../../utils/liveShare';
 import { copyToClipboard } from '../../utils/share';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import {
+  buildShortInvitationUrl,
+  publishInvitationToCloud,
+  slugify,
+} from '../../utils/cloudInvitations';
 
-export function GuestShareModal({ open, onClose, site, onToast }) {
+export function GuestShareModal({ open, onClose, site, onPublished, onToast }) {
   const [guestText, setGuestText] = useState(
     'Bapak Budi Santoso & Keluarga\nNadia Kusuma\nDimas Saputra'
   );
   const [copiedId, setCopiedId] = useState(null);
+  const [slugInput, setSlugInput] = useState('');
+  const [publishing, setPublishing] = useState(false);
+
+  useEffect(() => {
+    if (open && site) {
+      setSlugInput(site.slug || slugify(site.headline || site.name, 'undangan'));
+    }
+  }, [open, site]);
 
   const guestNames = useMemo(
     () =>
@@ -26,12 +43,39 @@ export function GuestShareModal({ open, onClose, site, onToast }) {
     [guestText]
   );
 
+  const isCloudPublished = Boolean(isSupabaseConfigured && site?.slug);
+
   const baseInfo = useMemo(() => {
     if (!open || !site) return { url: '', hasCustomMedia: false };
+    if (isCloudPublished) {
+      return {
+        url: buildShortInvitationUrl(site.slug, ''),
+        hasCustomMedia: false,
+      };
+    }
     return buildLiveShareLink(site, '');
-  }, [open, site]);
+  }, [open, site, isCloudPublished]);
 
   if (!site) return null;
+
+  const handlePublish = async () => {
+    const cleanSlug = slugify(slugInput || site.headline || site.name, 'undangan');
+    setSlugInput(cleanSlug);
+    setPublishing(true);
+    const res = await publishInvitationToCloud(site, cleanSlug);
+    setPublishing(false);
+
+    if (res.ok) {
+      onPublished?.(res.site);
+      onToast?.(
+        `Berhasil dipublikasikan! Link pendek siap dibagikan: ?u=${res.slug}`,
+        'success',
+        4000
+      );
+    } else {
+      onToast?.(res.error || 'Gagal mempublikasikan ke Supabase.', 'error', 4500);
+    }
+  };
 
   const handleCopy = async (url, id) => {
     const ok = await copyToClipboard(url);
@@ -42,31 +86,96 @@ export function GuestShareModal({ open, onClose, site, onToast }) {
     }
   };
 
+  const getGuestUrl = (guest) =>
+    isCloudPublished
+      ? buildShortInvitationUrl(site.slug, guest)
+      : buildLiveShareLink(site, guest).url;
+
   return (
     <Modal
       open={open}
       onClose={onClose}
       title="Bagikan & Generator Link Nama Tamu"
-      subtitle="Buat link personal otomatis ala Indoinvite lengkap dengan nama tamu di halaman cover."
+      subtitle="Buat link pendek ala Indoinvite lengkap dengan nama tamu, foto online, dan RSVP tersinkron."
       maxWidth="max-w-xl"
     >
       <div className="space-y-4">
-        {baseInfo.hasCustomMedia && (
+        {/* Supabase Status & Publish Box */}
+        {isSupabaseConfigured ? (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Database className="h-4 w-4 text-emerald-700" />
+                <span className="text-xs font-bold text-emerald-900">
+                  Supabase Terhubung — Mode Link Pendek Aktif
+                </span>
+              </div>
+              {site.slug && (
+                <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                  Online
+                </span>
+              )}
+            </div>
+
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-emerald-200 bg-white">
+                <span className="shrink-0 bg-emerald-100/60 px-2.5 py-2 text-[11px] font-semibold text-emerald-900">
+                  ?u=
+                </span>
+                <input
+                  type="text"
+                  value={slugInput}
+                  onChange={(e) => setSlugInput(e.target.value)}
+                  placeholder="raka-nadia"
+                  className="min-w-0 flex-1 px-2.5 py-2 text-xs font-bold text-navy-900 focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handlePublish}
+                disabled={publishing}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
+              >
+                {publishing ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Menyimpan...
+                  </>
+                ) : (
+                  <>
+                    <CloudUpload className="h-3.5 w-3.5" />
+                    {site.slug ? 'Update Online' : 'Publikasikan'}
+                  </>
+                )}
+              </button>
+            </div>
+            <p className="mt-2 text-[10px] leading-relaxed text-emerald-900/80">
+              {site.slug
+                ? 'Setiap perubahan teks/foto perlu klik "Update Online" agar link tamu menampilkan versi terbaru.'
+                : 'Klik "Publikasikan" agar foto cover, galeri, musik, & RSVP tersimpan online dengan link super pendek.'}
+            </p>
+          </div>
+        ) : (
           <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <span>
-              Foto/audio upload disimpan lokal di browser Anda sehingga tidak
-              disematkan di dalam link. Semua teks, jadwal, amplop digital,
-              tema, dan musik bawaan tetap tampil penuh di link yang dibuka
-              tamu.
-            </span>
+            <div>
+              <p className="font-bold">Supabase belum dikonfigurasi (Mode Offline)</p>
+              <p className="mt-0.5">
+                Saat ini link menggunakan format panjang <code>#live=...</code>.
+                Untuk link pendek <code>?u=raka-nadia</code>, foto online, & RSVP
+                tersinkron, isi <code>VITE_SUPABASE_URL</code> dan{' '}
+                <code>VITE_SUPABASE_ANON_KEY</code> di file{' '}
+                <code>.env.local</code> (panduan lengkap ada di{' '}
+                <code>README.md</code>).
+              </p>
+            </div>
           </div>
         )}
 
         {/* Quick General Link */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
           <p className="mb-1.5 text-xs font-bold text-navy-900">
-            Link Umum (Tanpa Nama Khusus)
+            {isCloudPublished ? 'Link Pendek Umum' : 'Link Umum (Tanpa Nama Khusus)'}
           </p>
           <div className="flex gap-2">
             <input
@@ -80,7 +189,11 @@ export function GuestShareModal({ open, onClose, site, onToast }) {
               onClick={() => handleCopy(baseInfo.url, 'general')}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-navy-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-electric-600"
             >
-              {copiedId === 'general' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedId === 'general' ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
               {copiedId === 'general' ? 'Tersalin' : 'Salin'}
             </button>
           </div>
@@ -109,7 +222,7 @@ export function GuestShareModal({ open, onClose, site, onToast }) {
             </p>
             <div className="custom-scroll max-h-60 space-y-2 overflow-y-auto pr-1">
               {guestNames.map((guest, idx) => {
-                const { url } = buildLiveShareLink(site, guest);
+                const url = getGuestUrl(guest);
                 const waUrl = buildGuestWhatsAppUrl(site, guest, url);
                 const id = `g_${idx}`;
                 return (
@@ -122,7 +235,7 @@ export function GuestShareModal({ open, onClose, site, onToast }) {
                         {guest}
                       </p>
                       <p className="truncate text-[10px] text-slate-400">
-                        Cover menampilkan: “Kepada Yth. {guest}”
+                        {isCloudPublished ? url : `Cover: “Kepada Yth. ${guest}”`}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">

@@ -39,6 +39,11 @@ import {
 } from './utils/liveStorage';
 import { parseSharedCardFromHash } from './utils/share';
 import { parseLiveFromHash } from './utils/liveShare';
+import {
+  fetchInvitationBySlug,
+  parseShortUrlParams,
+} from './utils/cloudInvitations';
+import { isSupabaseConfigured } from './lib/supabase';
 
 function getInitialCard() {
   const shared = parseSharedCardFromHash();
@@ -87,11 +92,38 @@ export default function App() {
   const [activeLiveSite, setActiveLiveSite] = useState(getInitialLiveSite);
   const [fullscreenSite, setFullscreenSite] = useState(null);
   const [fullscreenGuest, setFullscreenGuest] = useState('');
+  const [loadingCloudSite, setLoadingCloudSite] = useState(false);
 
   const { toast, showToast, hideToast } = useToast();
 
-  // Open shared link automatically if hash present
+  // Open shared link automatically if ?u=slug OR #live= OR #card= present
   useEffect(() => {
+    const shortParams = parseShortUrlParams();
+    if (shortParams && isSupabaseConfigured) {
+      setLoadingCloudSite(true);
+      fetchInvitationBySlug(shortParams.slug).then((res) => {
+        setLoadingCloudSite(false);
+        if (res.ok && res.data) {
+          const base = getLiveThemeById(res.data.themeId);
+          const siteObj = createLiveSiteFromTheme(base, {
+            ...res.data,
+            slug: shortParams.slug,
+            id: `cloud_${shortParams.slug}`,
+          });
+          setFullscreenSite(siteObj);
+          setFullscreenGuest(shortParams.guestName || '');
+          setView('live-preview');
+        } else {
+          showToast(
+            res.error || 'Undangan tidak ditemukan atau sudah dihapus.',
+            'error',
+            4000
+          );
+        }
+      });
+      return;
+    }
+
     const live = parseLiveFromHash();
     if (live?.data) {
       const base = getLiveThemeById(live.data.themeId);
@@ -374,7 +406,10 @@ export default function App() {
           guestName={fullscreenGuest}
           embedded={false}
           onCloseFullscreen={() => {
-            if (window.location.hash.startsWith('#live=')) {
+            if (
+              window.location.hash.startsWith('#live=') ||
+              window.location.search.includes('u=')
+            ) {
               history.replaceState(null, '', window.location.pathname);
             }
             setView('home');
@@ -449,6 +484,15 @@ export default function App() {
           setQuickShareCard(null);
         }}
       />
+
+      {loadingCloudSite && (
+        <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-navy-950 text-white">
+          <div className="h-10 w-10 animate-spin rounded-full border-3 border-gold-500/30 border-t-gold-400" />
+          <p className="mt-4 text-sm font-semibold text-gold-300">
+            Membuka undangan digital...
+          </p>
+        </div>
+      )}
 
       <Toast toast={toast} onClose={hideToast} />
     </div>
