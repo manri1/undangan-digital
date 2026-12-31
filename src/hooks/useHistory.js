@@ -1,0 +1,84 @@
+import { useCallback, useState } from 'react';
+
+export function useHistory(initialState, maxHistory = 40) {
+  const [state, setState] = useState({
+    past: [],
+    present: initialState,
+    future: [],
+  });
+
+  const set = useCallback(
+    (updater, options = {}) => {
+      setState((prev) => {
+        const nextPresent =
+          typeof updater === 'function' ? updater(prev.present) : updater;
+
+        if (nextPresent === prev.present) return prev;
+
+        if (options.replace) {
+          return {
+            ...prev,
+            present: nextPresent,
+          };
+        }
+
+        const nextPast = [...prev.past, prev.present];
+        if (nextPast.length > maxHistory) {
+          nextPast.shift();
+        }
+
+        return {
+          past: nextPast,
+          present: nextPresent,
+          future: [],
+        };
+      });
+    },
+    [maxHistory]
+  );
+
+  const undo = useCallback(() => {
+    setState((prev) => {
+      if (prev.past.length === 0) return prev;
+      const previous = prev.past[prev.past.length - 1];
+      const newPast = prev.past.slice(0, prev.past.length - 1);
+      return {
+        past: newPast,
+        present: previous,
+        future: [prev.present, ...prev.future],
+      };
+    });
+  }, []);
+
+  const redo = useCallback(() => {
+    setState((prev) => {
+      if (prev.future.length === 0) return prev;
+      const next = prev.future[0];
+      const newFuture = prev.future.slice(1);
+      return {
+        past: [...prev.past, prev.present],
+        present: next,
+        future: newFuture,
+      };
+    });
+  }, []);
+
+  const reset = useCallback((newState) => {
+    setState({
+      past: [],
+      present: newState,
+      future: [],
+    });
+  }, []);
+
+  return {
+    present: state.present,
+    set,
+    undo,
+    redo,
+    reset,
+    canUndo: state.past.length > 0,
+    canRedo: state.future.length > 0,
+    historyCount: state.past.length,
+  };
+}

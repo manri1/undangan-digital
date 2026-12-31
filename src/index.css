@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #061024;
+  --color-navy-900: #0b1b3b;
+  --color-navy-800: #112752;
+  --color-navy-700: #1b3870;
+  --color-navy-600: #284b91;
+  --color-electric-700: #1d4ed8;
+  --color-electric-600: #2563eb;
+  --color-electric-500: #3b82f6;
+  --color-electric-400: #60a5fa;
+  --color-electric-100: #dbeafe;
+  --color-electric-50: #eff6ff;
+  --color-gold-600: #b8901e;
+  --color-gold-500: #d4af37;
+  --color-gold-400: #e5c358;
+  --color-gold-300: #f3dc8a;
+  --color-gold-100: #fcf4d9;
+
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0b1b3b;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* Custom subtle scrollbars */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(11, 27, 59, 0.16);
+  border-radius: 9999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 27, 59, 0.3);
+}
+
+/* Subtle architectural grid for editor canvas backdrop */
+.canvas-backdrop {
+  background-color: #edf1f7;
+  background-image:
+    radial-gradient(rgba(11, 27, 59, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Smooth keyframes */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(var(--tw-rotate, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--tw-rotate, 0deg)); }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmerGold {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 7.5s ease-in-out 1.2s infinite;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.28s ease-out both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gold-shimmer {
+  background: linear-gradient(
+    90deg,
+    #b8901e 0%,
+    #f3dc8a 45%,
+    #d4af37 65%,
+    #b8901e 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerGold 6s linear infinite;
+}
+
+/* Floating particles for interactive live invitation/greeting microsites */
+@keyframes particleFall {
+  0% {
+    transform: translateY(-12%) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.75; }
+  100% {
+    transform: translateY(105vh) translateX(26px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-particle-fall {
+  animation-name: particleFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 7s linear infinite;
+}
+
+/* Custom sleek range sliders */
+input[type="range"].editor-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: #dbe4f0;
+  outline: none;
+}
+
+input[type="range"].editor-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].editor-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].editor-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+  cursor: pointer;
+}

@@ -1,0 +1,721 @@
+const FUTURE_DATE = (daysAhead = 25, hour = 10) => {
+  const d = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString().slice(0, 16);
+};
+
+export const PARTICLE_OPTIONS = [
+  { id: 'sparkles', label: 'Kilau Emas' },
+  { id: 'petals', label: 'Kelopak Bunga' },
+  { id: 'snow', label: 'Salju Halus' },
+  { id: 'hearts', label: 'Hati Lembut' },
+  { id: 'confetti', label: 'Konfeti Pesta' },
+  { id: 'none', label: 'Tanpa Partikel' },
+];
+
+export const LIVE_PALETTES = [
+  {
+    id: 'navy-gold',
+    name: 'Navy Royal Gold',
+    bg: '#061024',
+    surface: '#0B1B3B',
+    cardBg: 'rgba(17, 39, 82, 0.72)',
+    border: 'rgba(212, 175, 55, 0.28)',
+    accent: '#D4AF37',
+    secondary: '#3B82F6',
+    text: '#F8FAFC',
+    muted: '#CBD5E1',
+    buttonBg: '#D4AF37',
+    buttonText: '#061024',
+    isDark: true,
+  },
+  {
+    id: 'ivory-champagne',
+    name: 'Ivory Champagne',
+    bg: '#FAF6EE',
+    surface: '#FFFFFF',
+    cardBg: 'rgba(255, 255, 255, 0.92)',
+    border: 'rgba(184, 144, 30, 0.24)',
+    accent: '#B8901E',
+    secondary: '#0B1B3B',
+    text: '#0B1B3B',
+    muted: '#475569',
+    buttonBg: '#0B1B3B',
+    buttonText: '#FFFFFF',
+    isDark: false,
+  },
+  {
+    id: 'emerald-syawal',
+    name: 'Emerald Zamrud',
+    bg: '#04241E',
+    surface: '#0A443A',
+    cardBg: 'rgba(13, 86, 73, 0.65)',
+    border: 'rgba(229, 195, 88, 0.3)',
+    accent: '#E5C358',
+    secondary: '#5EEAD4',
+    text: '#ECFDF5',
+    muted: '#A7F3D0',
+    buttonBg: '#E5C358',
+    buttonText: '#04241E',
+    isDark: true,
+  },
+  {
+    id: 'rose-garden',
+    name: 'Blush Romantic',
+    bg: '#FFF5F7',
+    surface: '#FFFFFF',
+    cardBg: 'rgba(255, 255, 255, 0.94)',
+    border: 'rgba(184, 51, 88, 0.18)',
+    accent: '#B83358',
+    secondary: '#C6993A',
+    text: '#4A1224',
+    muted: '#6E4653',
+    buttonBg: '#B83358',
+    buttonText: '#FFFFFF',
+    isDark: false,
+  },
+  {
+    id: 'crimson-velvet',
+    name: 'Crimson Velvet',
+    bg: '#2A0710',
+    surface: '#4E1121',
+    cardBg: 'rgba(110, 22, 42, 0.62)',
+    border: 'rgba(229, 195, 88, 0.3)',
+    accent: '#E5C358',
+    secondary: '#FDA4AF',
+    text: '#FFF1F2',
+    muted: '#FECDD3',
+    buttonBg: '#E5C358',
+    buttonText: '#2A0710',
+    isDark: true,
+  },
+  {
+    id: 'pearl-blue',
+    name: 'Electric Pearl',
+    bg: '#EFF6FF',
+    surface: '#FFFFFF',
+    cardBg: 'rgba(255, 255, 255, 0.94)',
+    border: 'rgba(37, 99, 235, 0.18)',
+    accent: '#2563EB',
+    secondary: '#D4AF37',
+    text: '#0B1B3B',
+    muted: '#475569',
+    buttonBg: '#2563EB',
+    buttonText: '#FFFFFF',
+    isDark: false,
+  },
+  {
+    id: 'serene-slate',
+    name: 'Slate Khidmat',
+    bg: '#0F172A',
+    surface: '#1E293B',
+    cardBg: 'rgba(30, 41, 59, 0.85)',
+    border: 'rgba(203, 213, 225, 0.22)',
+    accent: '#CBD5E1',
+    secondary: '#D4AF37',
+    text: '#F8FAFC',
+    muted: '#94A3B8',
+    buttonBg: '#CBD5E1',
+    buttonText: '#0F172A',
+    isDark: true,
+  },
+];
+
+const getPalette = (id) =>
+  LIVE_PALETTES.find((p) => p.id === id) || LIVE_PALETTES[0];
+
+export const DEFAULT_SECTIONS = {
+  countdown: true,
+  quote: true,
+  profiles: true,
+  events: true,
+  story: true,
+  gallery: true,
+  gifts: true,
+  rsvp: true,
+};
+
+export const LIVE_THEMES = [
+  // 1. PERNIKAHAN (Star Indoinvite theme!)
+  {
+    id: 'live-wed-royal-navy',
+    category: 'pernikahan',
+    name: 'Royal Navy Vows',
+    badge: 'Terpopuler',
+    featured: true,
+    palette: getPalette('navy-gold'),
+    titleFont: 'Great Vibes',
+    bodyFont: 'Plus Jakarta Sans',
+    particleType: 'sparkles',
+    musicPreset: 'romantic',
+    eyebrow: 'THE WEDDING OF',
+    headline: 'Raka & Nadia',
+    subheadline: 'Minggu, 24 Januari 2027',
+    coverCta: 'Buka Undangan',
+    quote:
+      'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.',
+    quoteAuthor: 'QS. Ar-Rum : 21',
+    message:
+      'Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri dan memberikan doa restu pada hari bahagia kami.',
+    senderName: 'Keluarga Besar Raka & Nadia',
+    orgName: 'DIGITAL GREETING CARD',
+    eventDate: FUTURE_DATE(24, 9),
+    eventTimeLabel: '09.00 WIB – Selesai',
+    venueName: 'Balai Kartini Grand Ballroom',
+    venueAddress: 'Jl. Gatot Subroto Kav. 37, Jakarta Selatan',
+    mapsUrl: 'https://maps.google.com/?q=Balai+Kartini+Jakarta',
+    profiles: [
+      {
+        name: 'Raka Pratama, S.T.',
+        role: 'Putra Pertama',
+        parents: 'Bpk. Hendra Pratama & Ibu Ratna Dewi',
+        initials: 'R',
+      },
+      {
+        name: 'Nadia Kusuma, S.Ds.',
+        role: 'Putri Kedua',
+        parents: 'Bpk. Budi Kusuma & Ibu Siti Aminah',
+        initials: 'N',
+      },
+    ],
+    events: [
+      {
+        title: 'Akad Nikah',
+        date: 'Minggu, 24 Januari 2027',
+        time: '09.00 – 10.30 WIB',
+        venue: 'Paviliun Mawar, Balai Kartini',
+      },
+      {
+        title: 'Resepsi Pernikahan',
+        date: 'Minggu, 24 Januari 2027',
+        time: '11.30 – 14.30 WIB',
+        venue: 'Grand Ballroom, Balai Kartini',
+      },
+    ],
+    stories: [
+      {
+        year: '2022',
+        title: 'Pertemuan Pertama',
+        text: 'Berawal dari sebuah seminar kreatif di Jakarta, kami tidak menyangka percakapan singkat itu menjadi awal perjalanan panjang.',
+      },
+      {
+        year: '2024',
+        title: 'Menjalin Komitmen',
+        text: 'Setelah dua tahun saling mengenal dan mendukung mimpi masing-masing, kami mantap melangkah lebih serius.',
+      },
+      {
+        year: '2026',
+        title: 'Lamaran & Hari Bahagia',
+        text: 'Dengan restu kedua keluarga tercinta, kami mengikat janji suci untuk memulai kehidupan baru bersama.',
+      },
+    ],
+    gifts: [
+      {
+        bank: 'BCA',
+        number: '8720 4419 2831',
+        holder: 'Raka Pratama',
+      },
+      {
+        bank: 'Mandiri / GoPay',
+        number: '1240 0098 1122 5',
+        holder: 'Nadia Kusuma',
+      },
+    ],
+    gallery: [],
+    sampleWishes: [
+      {
+        id: 'w1',
+        name: 'Dimas & Ayu',
+        status: 'Hadir',
+        message: 'Selamat menempuh hidup baru Raka & Nadia! Semoga sakinah, mawaddah, warahmah selalu.',
+        createdAt: Date.now() - 3600000 * 5,
+      },
+      {
+        id: 'w2',
+        name: 'Siti Rahma',
+        status: 'Hadir',
+        message: 'MasyaAllah akhirnya! Doa terbaik untuk kalian berdua, sampai jumpa di hari bahagia.',
+        createdAt: Date.now() - 3600000 * 2,
+      },
+    ],
+    sections: { ...DEFAULT_SECTIONS },
+  },
+
+  // 2. PERNIKAHAN IVORY
+  {
+    id: 'live-wed-ivory-arch',
+    category: 'pernikahan',
+    name: 'Ivory Champagne Arch',
+    badge: 'Elegan',
+    featured: true,
+    palette: getPalette('ivory-champagne'),
+    titleFont: 'Cormorant Garamond',
+    bodyFont: 'Lora',
+    particleType: 'petals',
+    musicPreset: 'romantic',
+    eyebrow: 'WALIMATUL URSY',
+    headline: 'Ardian & Maya',
+    subheadline: 'Sabtu, 6 Februari 2027',
+    coverCta: 'Buka Undangan',
+    quote:
+      'Cinta bukan tentang menemukan seseorang yang sempurna, melainkan belajar melihat ketidaksempurnaan dengan sempurna bersama.',
+    quoteAuthor: 'Pesan Hangat',
+    message:
+      'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.',
+    senderName: 'Keluarga Ardian & Maya',
+    eventDate: FUTURE_DATE(37, 10),
+    eventTimeLabel: '10.00 WIB – Selesai',
+    venueName: 'Pendopo Agung Taman Sari',
+    venueAddress: 'Jl. Diponegoro No. 18, Bandung',
+    mapsUrl: 'https://maps.google.com/?q=Bandung',
+    profiles: [
+      {
+        name: 'Ardian Wijaya',
+        role: 'Putra Bungsu',
+        parents: 'Bpk. Surya Wijaya & Ibu Kartini',
+        initials: 'A',
+      },
+      {
+        name: 'Maya Lestari',
+        role: 'Putri Pertama',
+        parents: 'Bpk. Agung Lestari & Ibu Rina Sari',
+        initials: 'M',
+      },
+    ],
+    events: [
+      { title: 'Akad / Pemberkatan', date: 'Sabtu, 6 Februari 2027', time: '08.30 – 10.00 WIB', venue: 'Garden Pavilion' },
+      { title: 'Ramah Tamah', date: 'Sabtu, 6 Februari 2027', time: '11.00 – 14.00 WIB', venue: 'Pendopo Agung Taman Sari' },
+    ],
+    stories: [
+      { year: '2023', title: 'Awal Cerita', text: 'Satu meja kopi yang berubah menjadi ribuan cerita hangat setiap hari.' },
+      { year: '2026', title: 'Menuju Halal', text: 'Melangkah bersama dalam doa, restu orang tua, dan niat yang tulus.' },
+    ],
+    gifts: [
+      { bank: 'BNI', number: '0482 1190 442', holder: 'Ardian Wijaya' },
+    ],
+    gallery: [],
+    sampleWishes: [
+      { id: 'wa1', name: 'Keluarga Santoso', status: 'Hadir', message: 'Semoga langgeng dan penuh berkah selalu!', createdAt: Date.now() - 7200000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS },
+  },
+
+  // 3. SELAMAT TAHUN BARU
+  {
+    id: 'live-ny-midnight',
+    category: 'tahun-baru',
+    name: 'Midnight Fireworks 2027',
+    badge: 'Baru',
+    featured: true,
+    palette: getPalette('navy-gold'),
+    titleFont: 'Playfair Display',
+    bodyFont: 'Plus Jakarta Sans',
+    particleType: 'confetti',
+    musicPreset: 'festive',
+    eyebrow: 'EDISI SPESIAL 2027',
+    headline: 'Selamat Tahun Baru',
+    subheadline: 'Menyambut Harapan & Lembaran Baru',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Setiap akhir adalah awal yang lebih indah. Mari melangkah ke tahun 2027 dengan hati penuh syukur, semangat baru, dan harapan besar.',
+    quoteAuthor: 'Refleksi Tahun Baru',
+    message:
+      'Terima kasih atas kebersamaan, dukungan, dan kenangan berharga sepanjang tahun lalu. Semoga di tahun yang baru kita selalu diberkahi kesehatan, kebahagiaan, dan kesuksesan.',
+    senderName: 'Keluarga Besar Pratama',
+    eventDate: FUTURE_DATE(1, 0),
+    eventTimeLabel: '20.00 WIB – Pergantian Tahun',
+    venueName: 'Syukuran Malam Tahun Baru',
+    venueAddress: 'Rooftop Lounge Menteng, Jakarta Pusat',
+    mapsUrl: 'https://maps.google.com/?q=Menteng+Jakarta',
+    profiles: [],
+    events: [
+      { title: 'Makan Malam Bersama', date: '31 Desember 2026', time: '20.00 – 22.30 WIB', venue: 'Rooftop Lounge Menteng' },
+      { title: 'Hitung Mundur 2027', date: '31 Desember 2026', time: '23.30 – 00.30 WIB', venue: 'Sky Terrace' },
+    ],
+    stories: [
+      { year: '2026', title: 'Terima Kasih 2026', text: 'Segala tawa, pelajaran, dan pencapaian menjadi bekal terbaik untuk melangkah maju.' },
+      { year: '2027', title: 'Harapan Baru 2027', text: 'Semoga tahun ini membawa kesehatan, kedamaian, dan rezeki berlimpah untuk kita semua.' },
+    ],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'ny1', name: 'Budi & Keluarga', status: 'Hadir', message: 'Selamat Tahun Baru 2027! Sukses dan sehat selalu untuk semuanya.', createdAt: Date.now() - 4000000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, profiles: false, gifts: false },
+  },
+
+  // 4. ULANG TAHUN
+  {
+    id: 'live-bd-gold-party',
+    category: 'ulang-tahun',
+    name: 'Golden Birthday Bash',
+    badge: 'Populer',
+    featured: true,
+    palette: getPalette('pearl-blue'),
+    titleFont: 'Playfair Display',
+    bodyFont: 'Poppins',
+    particleType: 'confetti',
+    musicPreset: 'celebration',
+    eyebrow: 'YOU ARE INVITED',
+    headline: 'Sweet Birthday Nadia',
+    subheadline: 'Merayakan Usia Baru Penuh Syukur',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Bertambahnya usia adalah kesempatan baru untuk lebih banyak tersenyum, mencintai, dan menciptakan kenangan tak terlupakan.',
+    quoteAuthor: 'Best Wishes',
+    message:
+      'Selamat ulang tahun! Semoga panjang umur, selalu diberikan kesehatan, kebahagiaan berlimpah, dan semua impian terbaik segera terwujud. Yuk hadir merayakan bersama!',
+    senderName: 'Nadia Kusuma & Keluarga',
+    eventDate: FUTURE_DATE(12, 16),
+    eventTimeLabel: '16.00 – 19.00 WIB',
+    venueName: 'The Garden Cafe Kemang',
+    venueAddress: 'Jl. Kemang Raya No. 45, Jakarta Selatan',
+    mapsUrl: 'https://maps.google.com/?q=Kemang+Jakarta',
+    profiles: [
+      { name: 'Nadia Kusuma', role: 'Merayakan Ulang Tahun ke-25', parents: 'Terima kasih atas segala doa terbaik', initials: 'N' },
+    ],
+    events: [
+      { title: 'Birthday Party & Dinner', date: 'Minggu, 12 Januari 2027', time: '16.00 – 19.00 WIB', venue: 'The Garden Cafe Kemang' },
+    ],
+    stories: [
+      { year: 'Harapan', title: 'Doa Terbaik', text: 'Semoga setiap langkah ke depan dipenuhi keberanian, kebahagiaan, dan orang-orang yang tulus.' },
+    ],
+    gifts: [
+      { bank: 'BCA', number: '5420 1122 8899', holder: 'Nadia Kusuma' },
+    ],
+    gallery: [],
+    sampleWishes: [
+      { id: 'bd1', name: 'Clara', status: 'Hadir', message: 'Happy birthday Nadia! Sehat selalu dan lancar semua rencananya!', createdAt: Date.now() - 5000000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS },
+  },
+
+  // 5. IDULFITRI
+  {
+    id: 'live-eid-emerald',
+    category: 'idulfitri',
+    name: 'Lentera Zamrud Syawal',
+    badge: 'Spesial',
+    featured: true,
+    palette: getPalette('emerald-syawal'),
+    titleFont: 'Playfair Display',
+    bodyFont: 'Plus Jakarta Sans',
+    particleType: 'sparkles',
+    musicPreset: 'serene',
+    eyebrow: '1 SYAWAL 1448 H',
+    headline: 'Selamat Idulfitri',
+    subheadline: 'Mohon Maaf Lahir & Batin',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Taqabbalallahu minna wa minkum, shiyamana wa shiyamakum. Semoga amal ibadah kita diterima Allah SWT dan kita kembali ke fitrah yang suci.',
+    quoteAuthor: 'Ucapan Hari Kemenangan',
+    message:
+      'Dengan segala kerendahan hati, izinkan kami sekeluarga menyampaikan selamat merayakan Hari Raya Idulfitri 1448 H. Mohon maaf lahir dan batin atas segala khilaf dan salah.',
+    senderName: 'Keluarga Ahmad Fauzi',
+    eventDate: FUTURE_DATE(30, 9),
+    eventTimeLabel: '09.00 – 15.00 WIB',
+    venueName: 'Open House & Halal Bihalal',
+    venueAddress: 'Jl. Melati Indah No. 12, Jakarta Timur',
+    mapsUrl: 'https://maps.google.com/?q=Jakarta+Timur',
+    profiles: [],
+    events: [
+      { title: 'Halal Bihalal Keluarga', date: '1 Syawal 1448 H', time: '09.00 – 15.00 WIB', venue: 'Kediaman Bpk. Ahmad Fauzi' },
+    ],
+    stories: [],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'eid1', name: 'Keluarga Rizal', status: 'Hadir', message: 'Minal aidin wal faizin, mohon maaf lahir dan batin sekeluarga!', createdAt: Date.now() - 3600000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, profiles: false, story: false, gifts: false },
+  },
+
+  // 6. NATAL
+  {
+    id: 'live-xmas-crimson',
+    category: 'natal',
+    name: 'Damai Natal Crimson',
+    badge: 'Khidmat',
+    featured: true,
+    palette: getPalette('crimson-velvet'),
+    titleFont: 'Playfair Display',
+    bodyFont: 'Lora',
+    particleType: 'snow',
+    musicPreset: 'serene',
+    eyebrow: 'MERRY CHRISTMAS',
+    headline: 'Selamat Hari Natal',
+    subheadline: 'Damai & Sukacita Untuk Kita Semua',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Kiranya damai, kasih, dan sukacita Natal senantiasa tinggal di hati serta memenuhi rumah dan keluarga Anda sepanjang tahun.',
+    quoteAuthor: 'Season’s Greetings',
+    message:
+      'Selamat merayakan hari Natal dan menyambut Tahun Baru. Semoga kehangatan kebersamaan menjadi sumber kekuatan dan harapan yang baru bagi kita semua.',
+    senderName: 'Keluarga Hendra Wijaya',
+    eventDate: FUTURE_DATE(18, 18),
+    eventTimeLabel: '18.00 – 21.00 WIB',
+    venueName: 'Jamuan Kasih Natal',
+    venueAddress: 'Jl. Veteran No. 7, Semarang',
+    mapsUrl: 'https://maps.google.com/?q=Semarang',
+    profiles: [],
+    events: [
+      { title: 'Ibadah & Perjamuan Natal', date: '25 Desember', time: '18.00 – 21.00 WIB', venue: 'Aula Kasih Keluarga' },
+    ],
+    stories: [],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'xm1', name: 'Grace & Daniel', status: 'Hadir', message: 'Selamat Natal! Tuhan memberkati keluarga selalu.', createdAt: Date.now() - 6000000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, profiles: false, story: false, gifts: false },
+  },
+
+  // 7. ANNIVERSARY
+  {
+    id: 'live-ann-blush',
+    category: 'anniversary',
+    name: 'Anniversary Rose Velvet',
+    palette: getPalette('rose-garden'),
+    titleFont: 'Great Vibes',
+    bodyFont: 'Lora',
+    particleType: 'hearts',
+    musicPreset: 'romantic',
+    eyebrow: 'HAPPY ANNIVERSARY',
+    headline: 'Satu Dekade Cinta',
+    subheadline: 'Hendra & Dewi • 10 Tahun Bersama',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Setiap tahun bersamamu adalah hadiah terbaik. Terima kasih selalu menjadi tempat paling nyaman untuk pulang.',
+    quoteAuthor: 'With All My Love',
+    message:
+      'Merayakan sepuluh tahun perjalanan penuh tawa, doa, dan kebersamaan. Semoga cinta kita terus bertumbuh hangat hingga selamanya.',
+    senderName: 'Hendra & Dewi',
+    eventDate: FUTURE_DATE(20, 19),
+    eventTimeLabel: '19.00 WIB',
+    venueName: 'Romantic Dinner Terrace',
+    venueAddress: 'Jl. Senopati No. 22, Jakarta Selatan',
+    mapsUrl: 'https://maps.google.com/?q=Senopati+Jakarta',
+    profiles: [
+      { name: 'Hendra', role: 'Suami', parents: '2016 – Sekarang', initials: 'H' },
+      { name: 'Dewi', role: 'Istri', parents: '2016 – Sekarang', initials: 'D' },
+    ],
+    events: [
+      { title: 'Dinner Anniversary', date: 'Jumat, 20 Januari 2027', time: '19.00 – 21.30 WIB', venue: 'Senopati Terrace' },
+    ],
+    stories: [
+      { year: '2016', title: 'Hari Pertama', text: 'Mengucapkan janji suci di hadapan keluarga dan sahabat.' },
+      { year: '2026', title: '10 Tahun Bersama', text: 'Syukur atas setiap tawa, tantangan, dan berkah keluarga kecil kami.' },
+    ],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'an1', name: 'Siska & Toni', status: 'Hadir', message: 'Happy 10th anniversary! Semoga langgeng terus sampai kakek nenek.', createdAt: Date.now() - 8000000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, gifts: false },
+  },
+
+  // 8. WISUDA
+  {
+    id: 'live-grad-navy',
+    category: 'wisuda',
+    name: 'Syukuran Wisuda Prestige',
+    palette: getPalette('navy-gold'),
+    titleFont: 'Cinzel',
+    bodyFont: 'Plus Jakarta Sans',
+    particleType: 'confetti',
+    musicPreset: 'festive',
+    eyebrow: 'HAPPY GRADUATION',
+    headline: 'Alya Rahmadani, S.Kom.',
+    subheadline: 'Syukuran Kelulusan Sarjana',
+    coverCta: 'Buka Undangan',
+    quote:
+      'Pendidikan adalah senjata paling ampuh untuk mengubah dunia dan membuka masa depan yang lebih cerah.',
+    quoteAuthor: 'Semangat Berkarya',
+    message:
+      'Dengan rasa syukur, kami mengundang sahabat dan keluarga untuk merayakan kelulusan serta berbagi kebahagiaan dalam acara syukuran wisuda.',
+    senderName: 'Alya Rahmadani & Keluarga',
+    eventDate: FUTURE_DATE(15, 11),
+    eventTimeLabel: '11.00 – 14.00 WIB',
+    venueName: 'Gedung Serbaguna Kampus',
+    venueAddress: 'Jl. Margonda Raya, Depok',
+    mapsUrl: 'https://maps.google.com/?q=Depok',
+    profiles: [
+      { name: 'Alya Rahmadani, S.Kom.', role: 'Lulusan Teknik Informatika', parents: 'Predikat Cum Laude • Angkatan 2026', initials: 'A' },
+    ],
+    events: [
+      { title: 'Prosesi Wisuda', date: 'Sabtu, 15 Januari 2027', time: '08.00 – 11.00 WIB', venue: 'Balairung Utama' },
+      { title: 'Syukuran & Foto Bersama', date: 'Sabtu, 15 Januari 2027', time: '11.30 – 14.00 WIB', venue: 'Taman Fakultas' },
+    ],
+    stories: [
+      { year: '2022', title: 'Awal Kuliah', text: 'Memulai perjalanan sebagai mahasiswa penuh rasa ingin tahu.' },
+      { year: '2026', title: 'Resmi Sarjana', text: 'Perjuangan skripsi terbayar manis berkat doa orang tua dan sahabat.' },
+    ],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'gr1', name: 'Farhan', status: 'Hadir', message: 'Congrats Alya S.Kom.! Bangga banget, sukses selalu karirnya!', createdAt: Date.now() - 2500000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, gifts: false },
+  },
+
+  // 9. HARI PAHLAWAN
+  {
+    id: 'live-hero-patriot',
+    category: 'hari-pahlawan',
+    name: 'Semangat Hari Pahlawan',
+    palette: getPalette('crimson-velvet'),
+    titleFont: 'Cinzel',
+    bodyFont: 'Plus Jakarta Sans',
+    particleType: 'sparkles',
+    musicPreset: 'serene',
+    eyebrow: '10 NOVEMBER',
+    headline: 'Selamat Hari Pahlawan',
+    subheadline: 'Pahlawanku Teladanku',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Bangsa yang besar adalah bangsa yang menghormati jasa pahlawannya.',
+    quoteAuthor: 'Ir. Soekarno',
+    message:
+      'Mari kita kenang pengorbanan para pahlawan dengan melanjutkan perjuangan melalui karya nyata, kejujuran, dan kepedulian untuk Indonesia tercinta.',
+    senderName: 'Generasi Muda Indonesia',
+    eventDate: FUTURE_DATE(20, 7),
+    eventTimeLabel: '07.30 WIB',
+    venueName: 'Upacara & Refleksi Bersama',
+    venueAddress: 'Lapangan Utama Komunitas',
+    mapsUrl: 'https://maps.google.com/?q=Monas+Jakarta',
+    profiles: [],
+    events: [],
+    stories: [],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'hr1', name: 'Komunitas Edukasi', status: 'Hadir', message: 'Merdeka dalam berkarya dan terus menginspirasi!', createdAt: Date.now() - 3600000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, profiles: false, events: false, story: false, gifts: false, countdown: false },
+  },
+
+  // 10. HARI GURU
+  {
+    id: 'live-teacher-light',
+    category: 'hari-guru',
+    name: 'Pelita Ilmu Hari Guru',
+    palette: getPalette('pearl-blue'),
+    titleFont: 'Playfair Display',
+    bodyFont: 'Lora',
+    particleType: 'sparkles',
+    musicPreset: 'serene',
+    eyebrow: '25 NOVEMBER',
+    headline: 'Selamat Hari Guru',
+    subheadline: 'Terima Kasih Pahlawan Tanpa Tanda Jasa',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Ing ngarsa sung tuladha, ing madya mangun karsa, tut wuri handayani.',
+    quoteAuthor: 'Ki Hajar Dewantara',
+    message:
+      'Terima kasih atas kesabaran, ketulusan, dan ilmu yang tak ternilai. Setiap nasihat Bapak/Ibu akan selalu menjadi pelita di perjalanan masa depan kami.',
+    senderName: 'Dengan Hormat, Murid & Alumni',
+    eventDate: FUTURE_DATE(15, 8),
+    eventTimeLabel: '08.00 WIB',
+    venueName: 'Apresiasi Hari Guru Nasional',
+    venueAddress: 'Aula Utama Sekolah',
+    mapsUrl: 'https://maps.google.com/?q=Indonesia',
+    profiles: [],
+    events: [],
+    stories: [],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'tg1', name: 'Alumni 2024', status: 'Hadir', message: 'Sehat selalu Bapak dan Ibu Guru tercinta. Terima kasih ilmunya!', createdAt: Date.now() - 4500000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, profiles: false, events: false, story: false, gifts: false, countdown: false },
+  },
+
+  // 11. APRESIASI
+  {
+    id: 'live-app-executive',
+    category: 'apresiasi',
+    name: 'Apresiasi & Penghargaan',
+    palette: getPalette('navy-gold'),
+    titleFont: 'Cinzel',
+    bodyFont: 'Plus Jakarta Sans',
+    particleType: 'sparkles',
+    musicPreset: 'festive',
+    eyebrow: 'CERTIFICATE OF APPRECIATION',
+    headline: 'Terima Kasih & Selamat!',
+    subheadline: 'Dedikasi & Pencapaian Luar Biasa',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Keberhasilan besar selalu lahir dari kolaborasi yang hangat, kerja keras yang konsisten, dan semangat untuk terus bertumbuh.',
+    quoteAuthor: 'Manajemen Digital',
+    message:
+      'Kami menyampaikan apresiasi setinggi-tingginya atas kontribusi dan prestasi luar biasa Anda. Semoga semakin sukses dalam setiap tantangan berikutnya.',
+    senderName: 'Direksi & Seluruh Tim',
+    eventDate: FUTURE_DATE(10, 14),
+    eventTimeLabel: '14.00 WIB',
+    venueName: 'Townhall & Awarding Session',
+    venueAddress: 'Auditorium Digital Hub, Jakarta',
+    mapsUrl: 'https://maps.google.com/?q=SCBD+Jakarta',
+    profiles: [],
+    events: [
+      { title: 'Awarding & Ramah Tamah', date: 'Jumat, 10 Januari 2027', time: '14.00 – 16.00 WIB', venue: 'Auditorium Digital Hub' },
+    ],
+    stories: [],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'ap1', name: 'Tim Produk', status: 'Hadir', message: 'Selamat atas pencapaian hebatnya! Bangga bisa bekerja bersama.', createdAt: Date.now() - 3600000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, profiles: false, story: false, gifts: false },
+  },
+
+  // 12. DUKA CITA
+  {
+    id: 'live-sym-slate',
+    category: 'duka-cita',
+    name: 'Belasungkawa Khidmat',
+    palette: getPalette('serene-slate'),
+    titleFont: 'Cormorant Garamond',
+    bodyFont: 'Lora',
+    particleType: 'none',
+    musicPreset: 'serene',
+    eyebrow: 'TURUT BERDUKA CITA',
+    headline: 'Inna Lillahi Wa Inna Ilaihi Raji’un',
+    subheadline: 'Doa & Belasungkawa Mendalam',
+    coverCta: 'Buka Kartu',
+    quote:
+      'Setiap jiwa akan kembali kepada-Nya. Kebaikan, senyum, dan kenangan indah beliau akan selalu hidup dalam doa kami.',
+    quoteAuthor: 'Doa Tulus Kami',
+    message:
+      'Kami sekeluarga turut berbelasungkawa sedalam-dalamnya. Semoga almarhum/almarhumah mendapat tempat terbaik di sisi-Nya dan keluarga yang ditinggalkan diberi ketabahan serta kekuatan.',
+    senderName: 'Keluarga Besar & Rekan Kerja',
+    eventDate: '',
+    eventTimeLabel: '',
+    venueName: '',
+    venueAddress: '',
+    mapsUrl: '',
+    profiles: [],
+    events: [],
+    stories: [],
+    gifts: [],
+    gallery: [],
+    sampleWishes: [
+      { id: 'dc1', name: 'Rekan Sejawat', status: 'Doa', message: 'Semoga almarhum husnul khatimah dan keluarga diberi ketabahan.', createdAt: Date.now() - 3600000 },
+    ],
+    sections: { ...DEFAULT_SECTIONS, countdown: false, profiles: false, events: false, story: false, gallery: false, gifts: false },
+  },
+];
+
+export function getLiveThemeById(id) {
+  return LIVE_THEMES.find((t) => t.id === id) || LIVE_THEMES[0];
+}
+
+export function createLiveSiteFromTheme(theme, overrides = {}) {
+  return {
+    ...JSON.parse(JSON.stringify(theme)),
+    themeId: theme.id,
+    coverPhotoUrl: null,
+    customAudioUrl: null,
+    id: undefined,
+    ...overrides,
+  };
+}
