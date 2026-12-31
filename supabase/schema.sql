@@ -43,7 +43,12 @@ create table if not exists public.rsvp_entries (
 
 create index if not exists idx_rsvp_invitation_slug on public.rsvp_entries (invitation_slug, created_at desc);
 
--- 3. Row Level Security (RLS)
+-- 3. Grants & Row Level Security (RLS)
+-- Diperlukan untuk publishable key / role anon pada Supabase terbaru
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.invitations to anon, authenticated;
+grant select, insert on public.rsvp_entries to anon, authenticated;
+
 -- Catatan: Untuk penggunaan pribadi / MVP, kebijakan ini mengizinkan baca/tulis publik.
 -- Untuk produksi multi-user yang lebih ketat, tambahkan Supabase Auth dan batasi UPDATE/DELETE hanya untuk pemilik.
 alter table public.invitations enable row level security;
